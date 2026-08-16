@@ -327,6 +327,7 @@ body {
 
 
 
+
 </style>
 </head>
 
@@ -619,6 +620,7 @@ function renderTableau() {
 
 
 
+
 function renderHands() {
   const humanRow = document.getElementById("humanHandRow");
   const aiRow = document.getElementById("aiHandRow");
@@ -672,6 +674,7 @@ function renderDiscard() {
 }
 
 
+
 function renderControls() {
   const btnClaim = document.getElementById("btnClaim");
   const btnDrawDeck = document.getElementById("btnDrawDeck");
@@ -690,6 +693,8 @@ function setMessage(txt) {
   }
   messageBox.innerHTML = txt;   // allow HTML
 }
+
+
 
 
 
@@ -746,10 +751,11 @@ function tryClaimBill(playerIndex) {
 
   const best = matches.reduce((a, b) =>
     a.bill.points > b.bill.points ? a : b
-  );
+   );
 
   if (playerIndex === HUMAN) {
     claimBillDirect(playerIndex, best);
+billClaimedThisRound = true;
   } else {
     requestAIClaim(best);
   }
@@ -1061,6 +1067,7 @@ function aiDrawOrTake(source) {
     }, 800);
   }, 800);
 }
+
 
 
 function endTurn() {
