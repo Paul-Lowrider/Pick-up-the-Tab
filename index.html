@@ -239,7 +239,7 @@ body {
 }
 /* FORCE BUTTON STYLE */
 #controls button {
-  padding: 10px 28px !important;
+  padding: 40px 28px !important;
   font-size: 22px !important;
   background-color: #1e40af !important; /* blue */
   color: white !important;
@@ -327,7 +327,6 @@ body {
 
 
 
-
 </style>
 </head>
 
@@ -345,7 +344,7 @@ body {
 
   <div id="instructionsBox">
     The Meals at the diner range from 6 to 20 cents. Your options are 1) Pay one of the presented bills by matching the amount due with the sum of your two coin cards.
-    Or, 2) Draw a replacement coin card from either the top of the deck, or the top of the discard pile to improve your hand. Your goal is to pay the bill before your opponent tries to "Pick up the Tab". The victory point value of each bill is shown in the lower left corner.  The highest point total wins.
+    Or, 2) Draw a replacement coin card from either the top of the deck, or the top of the discard pile to improve your hand. Your goal is to pay the bill before your opponent tries to "Pick up the Tab". The victory point value of each bill is shown in the lower left corner.  The game ends when only two bills are left. The highest point total wins.
   </div>
 
 </div>
@@ -353,13 +352,18 @@ body {
 
 <div id="game">
 
+ <div id="topStats" 
+     style="font-size: 1.6em; font-weight: bold; display:flex; gap:20px; margin-bottom:0.25em;">
+  <div id="billCountDisplayTop" style="margin-right:40px;">Bills Left: 0</div>
   <div id="scores"></div>
-
-<div id="tableauContainer">
-  <div class="bill-row" id="tableauRow"></div>
 </div>
 
-<div id="message" style="font-size: 24px; font-weight: bold;"></div>
+
+  <div id="tableauContainer">
+    <div class="bill-row" id="tableauRow"></div>
+  </div>
+
+  <div id="message" style="font-size: 24px; font-weight: bold;"></div>
 
 
 <script>
@@ -375,25 +379,27 @@ function showMessage(txt) {
 
 <div class="row" id="drawRow">
 
-  <!-- Bill Count Display -->
-  <div id="billCountDisplay" class="draw-info">Bills: 0</div>
+  <!-- LEFT COLUMN: Coin Deck + Discard Pile -->
+  <div class="pileColumn" style="display:flex; flex-direction:column; gap:20px;">
 
-  <!-- Coin Deck -->
-  <div class="pileContainer coinDeckBlock">
-    <div class="pileLabel">Coin Deck</div>
-    <div id="coinDeckView" class="card pile"></div>
+
+    <!-- Coin Deck -->
+    <div class="pileContainer coinDeckBlock">
+      <div class="pileLabel">Coin Deck</div>
+      <div id="coinDeckView" class="card pile"></div>
+    </div>
+
+    <!-- Discard Pile -->
+    <div class="pileContainer discardBlock">
+      <div class="pileLabel">Discard Pile</div>
+      <div id="discardView" class="card pile"></div>
+    </div>
+
   </div>
 
-  <!-- Discard Pile -->
-  <div class="pileContainer discardBlock">
-    <div class="pileLabel">Discard Pile</div>
-    <div id="discardView" class="card pile"></div>
-  </div>
-
-  <!-- BUTTONS NOW IN THE SAME ROW, TO THE RIGHT -->
- <div id="controls" 
-     style="display:flex; flex-direction:column; gap:10px; margin-left:20px; padding-top:1em;">
-
+  <!-- RIGHT COLUMN: Buttons -->
+<div id="controls"
+     style="display:flex; flex-direction:column; gap:10px; margin-left:20px; padding-top:2.5em;">
     <button id="btnClaim">Pick Up The Tab</button>
     <button id="btnDrawDeck">Draw from Deck</button>
     <button id="btnTakeDiscard">Draw from Discard</button>
@@ -512,11 +518,12 @@ function ensureHumanHasTwoCards() {
 }
 
 function updateBillCount() {
-  const el = document.getElementById("billCountDisplay");
+  const el = document.getElementById("billCountDisplayTop");
   if (el) {
     el.textContent = `Bills Left: ${billDeck.length}`;
   }
 }
+
 
 function updateBillRowLayout() {
   const billRow = document.querySelector('.bill-row');
@@ -564,17 +571,17 @@ function initGame() {
 
   updateBillCount();
 
-  // Restore button behavior
-  const btnClaim = document.getElementById("btnClaim");
-  btnClaim.textContent = "Pick Up The Tab";
-  btnClaim.disabled = false;
-  btnClaim.onclick = () => tryClaimBill(HUMAN);
+// Restore button behavior
+const btnClaim = document.getElementById("btnClaim");
+btnClaim.textContent = "Pick Up The Tab";
+btnClaim.disabled = false;
+btnClaim.onclick = () => tryClaimBill(HUMAN);
 
-  document.getElementById("btnDrawDeck").disabled = false;
-  document.getElementById("btnTakeDiscard").disabled = false;
+document.getElementById("btnDrawDeck").disabled = false;
+document.getElementById("btnTakeDiscard").disabled = false;
 
-  render();
-  setMessage("Your turn. Claim a bill or draw (then discard back down to two).");
+render();
+setMessage("Your turn. Claim a bill or draw from either the Deck or the Discard pile.");
 }
 
 
@@ -617,7 +624,6 @@ function renderTableau() {
   });
   updateBillRowLayout();
 }
-
 
 
 
@@ -674,7 +680,6 @@ function renderDiscard() {
 }
 
 
-
 function renderControls() {
   const btnClaim = document.getElementById("btnClaim");
   const btnDrawDeck = document.getElementById("btnDrawDeck");
@@ -693,8 +698,6 @@ function setMessage(txt) {
   }
   messageBox.innerHTML = txt;   // allow HTML
 }
-
-
 
 
 
@@ -824,7 +827,7 @@ function requestAIClaim(entry) {
   render();
 
 setMessage(`
-  <p>Computer: "Can I pick up the tab?"</p>
+  <p>Computer: "Can I pick up the tab?" Please click on the highlighted bill</p>
   <p>Click the highlighted bill to confirm.</p>
 `);
 
@@ -875,7 +878,7 @@ function takeTurnHumanTakeDiscard() {
   players[HUMAN].hand.push(card);
   humanMustDiscard = true;
 
-  setMessage("Select a card to discard.");
+  setMessage("Select (click on) a card to discard.");
   render();
 }
 
@@ -1069,7 +1072,6 @@ function aiDrawOrTake(source) {
 }
 
 
-
 function endTurn() {
   // add a bill if neither player claimed one this round
   if (!billClaimedThisRound) {
@@ -1079,7 +1081,7 @@ function endTurn() {
 
   billClaimedThisRound = false;
 
-  // Game ends ONLY if tableau is down to 2 AND no bills remain in the deck
+// Game ends ONLY if tableau is down to 2 AND no bills remain in the deck
 if (tableau.length <= 2 && billDeck.length === 0) {
   setMessage("Game Over — Only two bills remain!");
 
@@ -1091,12 +1093,10 @@ if (tableau.length <= 2 && billDeck.length === 0) {
   btnClaim.textContent = "Play Again?";
   btnClaim.disabled = false;
 
-  // REMOVE the old listener
-  btnClaim.replaceWith(btnClaim.cloneNode(true));
-  const newBtnClaim = document.getElementById("btnClaim");
-
-  // Assign restart handler
-  newBtnClaim.onclick = () => initGame();
+  // Refresh the browser window when they agree to play again
+  btnClaim.onclick = () => {
+    window.location.reload();
+  };
 
   render();
   return;
@@ -1114,11 +1114,11 @@ if (tableau.length <= 2 && billDeck.length === 0) {
       aiTurn();
     }, 800); // adjust delay as you like
   } else if (currentPlayer === HUMAN) {
-    setMessage("Your turn. Claim a bill or draw (then discard back down to two.)");
+    setMessage("Your turn. Claim a bill or draw from either the Deck or the Discard pile.");
   }
 }
 
-document.getElementById("btnClaim").addEventListener("click", () => tryClaimBill(HUMAN));
+
 document.getElementById("btnDrawDeck").addEventListener("click", takeTurnHumanDrawDeck);
 document.getElementById("btnTakeDiscard").addEventListener("click", takeTurnHumanTakeDiscard);
 
